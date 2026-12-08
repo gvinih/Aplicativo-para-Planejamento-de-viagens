@@ -1,4 +1,34 @@
-const CACHE_NAME = "finlove-cache-v3";
+importScripts("https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js");
+importScripts("https://www.gstatic.com/firebasejs/10.12.5/firebase-messaging-compat.js");
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCLHvdrS0llu7sgO9pmtuyImhamtkEqvS4",
+  authDomain: "viagem-27f9b.firebaseapp.com",
+  projectId: "viagem-27f9b",
+  storageBucket: "viagem-27f9b.firebasestorage.app",
+  messagingSenderId: "1058015673641",
+  appId: "1:1058015673641:web:9cbe457202f8be1c86cb38"
+};
+
+firebase.initializeApp(firebaseConfig);
+const messaging = firebase.messaging();
+
+messaging.onBackgroundMessage((payload) => {
+  const notification = payload.notification || {};
+  self.registration.showNotification(notification.title || "Lembrete de depósito", {
+    body: notification.body || "Hoje é dia de registrar o depósito do planejamento de vocês.",
+    icon: "./icon.png",
+    badge: "./icon.png",
+    data: { url: payload.data?.url || "./index.html" }
+  });
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  event.waitUntil(clients.openWindow(event.notification.data?.url || "./index.html"));
+});
+
+const CACHE_NAME = "finlove-cache-v4";
 const ASSETS = [
   "./",
   "./index.html",
