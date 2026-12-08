@@ -439,6 +439,23 @@ function initFirebaseIfPossible() {
   }
 }
 
+function setupTabs() {
+  const buttons = [...document.querySelectorAll("[data-tab-target]")];
+  const panels = [...document.querySelectorAll("main [data-tab]")];
+  function activateTab(tab) {
+    panels.forEach((panel) => {
+      panel.hidden = panel.dataset.tab !== tab;
+    });
+    buttons.forEach((button) => {
+      const active = button.dataset.tabTarget === tab;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-selected", String(active));
+    });
+  }
+  buttons.forEach((button) => button.addEventListener("click", () => activateTab(button.dataset.tabTarget)));
+  activateTab("trips");
+}
+
 function registerEvents() {
   document.getElementById("coupleForm").addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -544,6 +561,7 @@ function hideLoader() {
 
 async function init() {
   applyMotivationMessage();
+  setupTabs();
   rerenderAll();
   registerEvents();
   setupPWAInstall();
