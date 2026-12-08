@@ -363,3 +363,38 @@ canvas {
   .home-actions { display: grid; }
   .home-actions .btn { width: 100%; }
 }
+
+
+/* Ajustes de uso e planejamento anual */
+.reset-options { position: relative; }
+.reset-options summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: .82rem;
+  font-weight: 700;
+  padding: .45rem .65rem;
+  border-radius: 10px;
+  background: #f1e7ff;
+  list-style-position: inside;
+}
+.reset-options[open] {
+  position: absolute;
+  right: 1rem;
+  top: calc(100% - .35rem);
+  z-index: 30;
+  padding: .45rem;
+  border: 1px solid #e7d8ff;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: var(--shadow);
+}
+.reset-options .btn { white-space: nowrap; }
+.plan-heading { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.year-picker { display: grid; gap: .25rem; min-width: 6rem; color: var(--muted); font-size: .82rem; font-weight: 700; }
+.year-picker select { padding: .5rem .6rem; }
+.home-stat strong { line-height: 1.25; }
+@media (max-width: 680px) {
+  .plan-heading { align-items: flex-start; flex-direction: column; }
+  .year-picker { width: 100%; }
+  .reset-options[open] { right: 0; }
+}
