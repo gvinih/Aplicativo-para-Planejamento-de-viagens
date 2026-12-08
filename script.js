@@ -334,6 +334,8 @@ function updateOverview() {
     ? `${formatDate(nextTrip.date)} · ${Math.ceil((new Date(`${nextTrip.date}T00:00:00`) - today) / 86400000)} dias`
     : "Adicione uma viagem para começar";
   document.getElementById("homeBalance").textContent = formatCurrency(totals.balance);
+  document.getElementById("homeDeposited").textContent = formatCurrency(totals.totalDeposited);
+  document.getElementById("homeExpenses").textContent = formatCurrency(totals.totalExpenses);
   document.getElementById("homeTripCount").textContent = String(state.trips.length);
   document.getElementById("homeExpenseCount").textContent = `${state.expenses.length} gastos registrados`;
 
