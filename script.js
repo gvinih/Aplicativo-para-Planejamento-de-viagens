@@ -1,5 +1,7 @@
-const MONTHLY_AMOUNT_PER_PERSON = 100;
-const PLAN_MONTHS = 10;
+const MONTHLY_AMOUNT_PER_PERSON = 50;
+const PLAN_START_YEAR = 2026;
+const PLAN_START_MONTH = 0; // Janeiro, índice 0
+const PLAN_END_MONTH = 11; // Dezembro, índice 11
 
 // 1) Preencha com suas credenciais no Firebase Console.
 // 2) Ative Firestore Database.
@@ -84,7 +86,6 @@ function getTotals() {
     totalDeposited,
     totalExpenses,
     balance: totalDeposited - totalExpenses,
-    goalAmount: MONTHLY_AMOUNT_PER_PERSON * 2 * PLAN_MONTHS
   };
 }
 
@@ -282,13 +283,36 @@ function updateDashboard() {
   document.getElementById("totalGeral").textContent = formatCurrency(totals.totalDeposited);
   document.getElementById("gastoViagens").textContent = formatCurrency(totals.totalExpenses);
   document.getElementById("saldoRestante").textContent = formatCurrency(totals.balance);
-  document.getElementById("tripSaved").textContent = formatCurrency(totals.totalDeposited);
-  document.getElementById("tripSpent").textContent = formatCurrency(totals.totalExpenses);
-  document.getElementById("tripGoal").textContent = formatCurrency(totals.goalAmount);
+  const now = new Date();
+  const planStart = new Date(PLAN_START_YEAR, PLAN_START_MONTH, 1);
+  const currentMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+  const monthsElapsed = currentMonth < planStart ? 0 : Math.min(
+    (Math.min(currentMonth.getFullYear(), PLAN_START_YEAR) - PLAN_START_YEAR) * 12
+      + Math.min(currentMonth.getMonth(), PLAN_END_MONTH) - PLAN_START_MONTH + 1,
+    PLAN_END_MONTH - PLAN_START_MONTH + 1
+  );
+  const yearPayments = state.payments.filter((payment) =>
+    new Date(`${payment.date}T00:00:00`).getFullYear() === PLAN_START_YEAR
+  );
+  const viniYear = yearPayments.filter((payment) => payment.person === "Vini")
+    .reduce((sum, payment) => sum + Number(payment.value), 0);
+  const ninaYear = yearPayments.filter((payment) => payment.person === "Nina")
+    .reduce((sum, payment) => sum + Number(payment.value), 0);
+  const actualYear = viniYear + ninaYear;
+  const expectedPerPerson = MONTHLY_AMOUNT_PER_PERSON * monthsElapsed;
+  const expectedCouple = expectedPerPerson * 2;
+  const annualGoal = MONTHLY_AMOUNT_PER_PERSON * 2 * (PLAN_END_MONTH - PLAN_START_MONTH + 1);
+  const progress = expectedCouple ? Math.min((actualYear / expectedCouple) * 100, 100) : 0;
 
-  const percent = Math.min((totals.totalDeposited / totals.goalAmount) * 100, 100);
-  document.getElementById("tripProgressBar").style.width = `${percent.toFixed(1)}%`;
-  document.getElementById("tripPercent").textContent = `${percent.toFixed(1)}% atingido`;
+  document.getElementById("planMonthsElapsed").textContent = `${monthsElapsed} de 12`;
+  document.getElementById("planExpected").textContent = formatCurrency(expectedCouple);
+  document.getElementById("planActual").textContent = formatCurrency(actualYear);
+  document.getElementById("planProgressBar").style.width = `${progress.toFixed(1)}%`;
+  const difference = actualYear - expectedCouple;
+  document.getElementById("planDifference").textContent = `Diferença: ${difference >= 0 ? "+" : ""}${formatCurrency(difference)}`;
+  document.getElementById("planVini").textContent = `${formatCurrency(viniYear)} / ${formatCurrency(expectedPerPerson)}`;
+  document.getElementById("planNina").textContent = `${formatCurrency(ninaYear)} / ${formatCurrency(expectedPerPerson)}`;
+  document.getElementById("planAnnualGoal").textContent = formatCurrency(annualGoal);
 
   drawDepositsChart(totals.totalVini, totals.totalNina);
   drawBalanceChart();
