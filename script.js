@@ -1,7 +1,7 @@
 const MONTHLY_AMOUNT_PER_PERSON = 50;
-const PLAN_START_YEAR = 2026;
 const PLAN_START_MONTH = 0; // Janeiro, índice 0
 const PLAN_END_MONTH = 11; // Dezembro, índice 11
+let selectedPlanYear = new Date().getFullYear();
 
 // 1) Preencha com suas credenciais no Firebase Console.
 // 2) Ative Firestore Database.
@@ -284,15 +284,15 @@ function updateDashboard() {
   document.getElementById("gastoViagens").textContent = formatCurrency(totals.totalExpenses);
   document.getElementById("saldoRestante").textContent = formatCurrency(totals.balance);
   const now = new Date();
-  const planStart = new Date(PLAN_START_YEAR, PLAN_START_MONTH, 1);
+  const planStart = new Date(selectedPlanYear, PLAN_START_MONTH, 1);
   const currentMonth = new Date(now.getFullYear(), now.getMonth(), 1);
   const monthsElapsed = currentMonth < planStart ? 0 : Math.min(
-    (Math.min(currentMonth.getFullYear(), PLAN_START_YEAR) - PLAN_START_YEAR) * 12
+    (Math.min(currentMonth.getFullYear(), selectedPlanYear) - selectedPlanYear) * 12
       + Math.min(currentMonth.getMonth(), PLAN_END_MONTH) - PLAN_START_MONTH + 1,
     PLAN_END_MONTH - PLAN_START_MONTH + 1
   );
   const yearPayments = state.payments.filter((payment) =>
-    new Date(`${payment.date}T00:00:00`).getFullYear() === PLAN_START_YEAR
+    new Date(`${payment.date}T00:00:00`).getFullYear() === selectedPlanYear
   );
   const viniYear = yearPayments.filter((payment) => payment.person === "Vini")
     .reduce((sum, payment) => sum + Number(payment.value), 0);
@@ -304,6 +304,8 @@ function updateDashboard() {
   const annualGoal = MONTHLY_AMOUNT_PER_PERSON * 2 * (PLAN_END_MONTH - PLAN_START_MONTH + 1);
   const progress = expectedCouple ? Math.min((actualYear / expectedCouple) * 100, 100) : 0;
 
+  document.getElementById("planTitle").textContent = `Meta mensal de aporte — ${selectedPlanYear}`;
+  document.getElementById("planCaption").textContent = `Janeiro a dezembro de ${selectedPlanYear} · R$ 50 por pessoa / R$ 100 por casal ao mês`;
   document.getElementById("planMonthsElapsed").textContent = `${monthsElapsed} de 12`;
   document.getElementById("planExpected").textContent = formatCurrency(expectedCouple);
   document.getElementById("planActual").textContent = formatCurrency(actualYear);
@@ -329,15 +331,16 @@ function updateOverview() {
 
   document.getElementById("homeNextTrip").textContent = nextTrip ? nextTrip.name : "Ainda não cadastrada";
   document.getElementById("homeNextDate").textContent = nextTrip
-    ? formatDate(nextTrip.date)
+    ? `${formatDate(nextTrip.date)} · ${Math.ceil((new Date(`${nextTrip.date}T00:00:00`) - today) / 86400000)} dias`
     : "Adicione uma viagem para começar";
   document.getElementById("homeBalance").textContent = formatCurrency(totals.balance);
   document.getElementById("homeTripCount").textContent = String(state.trips.length);
   document.getElementById("homeExpenseCount").textContent = `${state.expenses.length} gastos registrados`;
 
   const yearTotal = state.payments
-    .filter((payment) => new Date(`${payment.date}T00:00:00`).getFullYear() === PLAN_START_YEAR)
+    .filter((payment) => new Date(`${payment.date}T00:00:00`).getFullYear() === selectedPlanYear)
     .reduce((sum, payment) => sum + Number(payment.value), 0);
+  document.getElementById("homeGoalCaption").textContent = `R$ 50 por pessoa por mês em ${selectedPlanYear}`;
   const goal = MONTHLY_AMOUNT_PER_PERSON * 2 * (PLAN_END_MONTH - PLAN_START_MONTH + 1);
   const progress = Math.min((yearTotal / goal) * 100, 100);
   document.getElementById("homeGoalProgress").textContent = `${Math.round(progress)}%`;
@@ -541,8 +544,27 @@ function registerEvents() {
   });
 
   document.getElementById("resetBtn").addEventListener("click", () => {
+    const confirmed = window.confirm(
+      "Isso vai apagar os dados salvos apenas neste aparelho. Os dados do Firebase permanecem na nuvem e podem voltar quando você conectar novamente. Deseja continuar?"
+    );
+    if (!confirmed) return;
     Object.values(storageKeys).forEach((key) => localStorage.removeItem(key));
     location.reload();
+  });
+
+  const yearSelect = document.getElementById("planYear");
+  const currentYear = new Date().getFullYear();
+  for (let year = currentYear - 2; year <= currentYear + 5; year += 1) {
+    const option = document.createElement("option");
+    option.value = String(year);
+    option.textContent = String(year);
+    yearSelect.appendChild(option);
+  }
+  yearSelect.value = String(selectedPlanYear);
+  yearSelect.addEventListener("change", () => {
+    selectedPlanYear = Number(yearSelect.value);
+    updateDashboard();
+    updateOverview();
   });
 
   window.addEventListener("online", () => {
