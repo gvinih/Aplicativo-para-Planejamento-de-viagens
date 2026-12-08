@@ -1,6 +1,7 @@
 const MONTHLY_AMOUNT_PER_PERSON = 50;
 const PLAN_START_MONTH = 0; // Janeiro, índice 0
 const PLAN_END_MONTH = 11; // Dezembro, índice 11
+const WEB_PUSH_VAPID_KEY = "BOwyUhWX5Pq__KYwR0lCnTFjpOrw6KjziLPFT32GzDo5XUfrlknVH2nsKAxj9KwAsyyjAt3wLqDQHR7c4IO0N-U";
 let selectedPlanYear = new Date().getFullYear();
 
 // 1) Preencha com suas credenciais no Firebase Console.
@@ -37,6 +38,8 @@ let firestoreDb = null;
 let coupleDocRef = null;
 let unsubscribeRealtime = null;
 let applyingRemoteUpdate = false;
+let firebaseMessaging = null;
+let notificationRegistrationBusy = false;
 
 const state = {
   payments: JSON.parse(localStorage.getItem(storageKeys.payments) || "[]"),
@@ -45,6 +48,53 @@ const state = {
   coupleCode: localStorage.getItem(storageKeys.coupleCode) || "",
   lastUpdated: Number(localStorage.getItem(storageKeys.lastUpdated) || Date.now())
 };
+
+function setNotificationStatus(message, mode = "neutral") {
+  const status = document.getElementById("notificationStatus");
+  if (!status) return;
+  status.textContent = message;
+  status.className = `sync-pill ${mode}`;
+}
+
+async function enablePushNotifications() {
+  if (notificationRegistrationBusy) return;
+  notificationRegistrationBusy = true;
+  const button = document.getElementById("enableNotificationsBtn");
+  button.disabled = true;
+  try {
+    if (!("Notification" in window) || !("serviceWorker" in navigator)) {
+      throw new Error("Este navegador não oferece suporte a notificações push.");
+    }
+    if (!window.matchMedia("(display-mode: standalone)").matches && !window.navigator.standalone) {
+      throw new Error("No iPhone, adicione o app à Tela de Início e abra pelo ícone antes de ativar notificações.");
+    }
+    if (!state.coupleCode || !firestoreDb) {
+      throw new Error("Conecte primeiro o código do casal ao Firebase.");
+    }
+    if (!firebaseMessaging && window.firebase?.messaging) firebaseMessaging = window.firebase.messaging();
+    if (!firebaseMessaging) throw new Error("O serviço de notificações ainda não carregou. Recarregue o app e tente novamente.");
+
+    const permission = await Notification.requestPermission();
+    if (permission !== "granted") throw new Error("A permissão de notificações não foi concedida.");
+
+    const registration = await navigator.serviceWorker.register("./sw.js");
+    await navigator.serviceWorker.ready;
+    const token = await firebaseMessaging.getToken({ vapidKey: WEB_PUSH_VAPID_KEY, serviceWorkerRegistration: registration });
+    if (!token) throw new Error("O Firebase não retornou um registro para este aparelho.");
+
+    await coupleDocRef.update({ notificationTokens: firebase.firestore.FieldValue.arrayUnion(token) });
+    localStorage.setItem("planner_push_enabled", "true");
+    setNotificationStatus("Notificações ativadas neste aparelho", "ok");
+    button.textContent = "Notificações ativadas";
+    button.disabled = true;
+  } catch (error) {
+    console.error("Não foi possível ativar notificações", error);
+    setNotificationStatus(error.message || "Falha ao ativar notificações", "warn");
+    button.disabled = false;
+  } finally {
+    notificationRegistrationBusy = false;
+  }
+}
 
 function isFirebaseConfigured() {
   return !Object.values(FIREBASE_CONFIG).some((value) => String(value).startsWith("SEU_") || String(value).startsWith("COLE_"));
@@ -465,6 +515,7 @@ function initFirebaseIfPossible() {
       window.firebase.initializeApp(FIREBASE_CONFIG);
     }
     firestoreDb = window.firebase.firestore();
+    if (window.firebase.messaging) firebaseMessaging = window.firebase.messaging();
     firestoreDb.enablePersistence().catch(() => {});
   } catch (error) {
     console.warn("Falha na inicialização do Firebase", error);
@@ -545,6 +596,8 @@ function registerEvents() {
     event.target.reset();
   });
 
+  document.getElementById("enableNotificationsBtn").addEventListener("click", enablePushNotifications);
+
   document.getElementById("resetBtn").addEventListener("click", () => {
     const confirmed = window.confirm(
       "Isso vai apagar os dados salvos apenas neste aparelho. Os dados do Firebase permanecem na nuvem e podem voltar quando você conectar novamente. Deseja continuar?"
@@ -613,6 +666,10 @@ function hideLoader() {
 
 async function init() {
   applyMotivationMessage();
+  if (localStorage.getItem("planner_push_enabled") === "true") {
+    setNotificationStatus("Notificações ativadas neste aparelho", "ok");
+    document.getElementById("enableNotificationsBtn").textContent = "Notificações ativadas";
+  }
   setupTabs();
   rerenderAll();
   registerEvents();
