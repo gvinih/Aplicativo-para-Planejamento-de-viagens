@@ -51,11 +51,27 @@
   </header>
 
   <main class="container">
-    <section class="motivation-card">
+    <nav class="tab-nav" aria-label="Seções do aplicativo">
+      <button type="button" class="tab-btn active" data-tab-target="trips" aria-selected="true">✈️ Viagens</button>
+      <button type="button" class="tab-btn" data-tab-target="future" aria-selected="false">🌱 Futuro</button>
+      <button type="button" class="tab-btn" data-tab-target="finance" aria-selected="false">💰 Financeiro</button>
+    </nav>
+    <section class="motivation-card" data-tab="future" data-tab="finance">
       <p id="motivationText">Vocês estão cada vez mais perto da próxima viagem ❤️</p>
     </section>
 
-    <section class="cards-grid" aria-label="Resumo financeiro">
+
+    <section class="card future-intro" data-tab="future">
+      <h2>Construindo nosso futuro</h2>
+      <p>Um espaço para transformar sonhos em planos. Organizem as próximas conquistas e usem o planejamento financeiro para chegar lá juntos.</p>
+      <div class="future-grid">
+        <article class="future-item"><span>✈️</span><h3>Conhecer novos lugares</h3><p>Escolham destinos que querem explorar e comecem a planejar a próxima experiência.</p></article>
+        <article class="future-item"><span>🏡</span><h3>Construir nosso cantinho</h3><p>Conversem sobre prioridades, prazos e o que gostariam de conquistar juntos.</p></article>
+        <article class="future-item"><span>✨</span><h3>Realizar sonhos em dupla</h3><p>Pequenos aportes e decisões consistentes ajudam a transformar planos em realidade.</p></article>
+      </div>
+      <p class="future-note">As viagens e os aportes registrados continuam nas abas próprias; esta área é um painel inicial de inspiração.</p>
+    </section>
+    <section class="cards-grid" data-tab="finance" aria-label="Resumo financeiro" data-tab="finance">
       <article class="card stat">
         <h3>Saldo total atual</h3>
         <p id="saldoAtual">R$ 0,00</p>
@@ -82,7 +98,7 @@
       </article>
     </section>
 
-    <section class="grid-2">
+    <section class="grid-2" data-tab="finance">
       <article class="card">
         <h2>Meta mensal de aporte — 2026</h2>
         <p class="progress-text">Janeiro a dezembro de 2026 · R$ 50 por pessoa / R$ 100 por casal ao mês</p>
@@ -126,7 +142,7 @@
       </article>
     </section>
 
-    <section class="grid-2">
+    <section class="grid-2" data-tab="trips">
       <article class="card">
         <h2>Cadastrar viagem</h2>
         <form id="tripForm" class="form">
@@ -148,7 +164,7 @@
       </article>
     </section>
 
-    <section class="grid-2">
+    <section class="grid-2" data-tab="trips">
       <article class="card">
         <h2>Registrar gasto</h2>
         <form id="expenseForm" class="form">
@@ -180,7 +196,7 @@
       </article>
     </section>
 
-    <section class="card">
+    <section class="card" data-tab="finance">
       <div class="section-header">
         <h2>Calendário dinâmico de pagamentos</h2>
         <small>Atualizado automaticamente conforme novos pagamentos</small>
@@ -188,7 +204,7 @@
       <ul id="paymentsCalendar" class="payments-calendar"></ul>
     </section>
 
-    <section class="grid-2">
+    <section class="grid-2" data-tab="finance">
       <article class="card">
         <h2>Depósitos por pessoa</h2>
         <canvas id="depositsChart" width="600" height="280" aria-label="Gráfico de depósitos por pessoa"></canvas>
