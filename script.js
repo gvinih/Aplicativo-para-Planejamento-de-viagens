@@ -318,11 +318,39 @@ function updateDashboard() {
   drawBalanceChart();
 }
 
+function updateOverview() {
+  const totals = getTotals();
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const upcomingTrips = state.trips
+    .filter((trip) => trip.date && new Date(`${trip.date}T00:00:00`) >= today)
+    .sort((a, b) => new Date(a.date) - new Date(b.date));
+  const nextTrip = upcomingTrips[0];
+
+  document.getElementById("homeNextTrip").textContent = nextTrip ? nextTrip.name : "Ainda não cadastrada";
+  document.getElementById("homeNextDate").textContent = nextTrip
+    ? formatDate(nextTrip.date)
+    : "Adicione uma viagem para começar";
+  document.getElementById("homeBalance").textContent = formatCurrency(totals.balance);
+  document.getElementById("homeTripCount").textContent = String(state.trips.length);
+  document.getElementById("homeExpenseCount").textContent = `${state.expenses.length} gastos registrados`;
+
+  const yearTotal = state.payments
+    .filter((payment) => new Date(`${payment.date}T00:00:00`).getFullYear() === PLAN_START_YEAR)
+    .reduce((sum, payment) => sum + Number(payment.value), 0);
+  const goal = MONTHLY_AMOUNT_PER_PERSON * 2 * (PLAN_END_MONTH - PLAN_START_MONTH + 1);
+  const progress = Math.min((yearTotal / goal) * 100, 100);
+  document.getElementById("homeGoalProgress").textContent = `${Math.round(progress)}%`;
+  document.getElementById("homeGoalBar").style.width = `${progress.toFixed(1)}%`;
+  document.getElementById("homeGoalDetail").textContent = `${formatCurrency(yearTotal)} guardados de ${formatCurrency(goal)}`;
+}
+
 function rerenderAll() {
   renderPaymentsCalendar();
   renderTrips();
   renderExpenses();
   updateDashboard();
+  updateOverview();
 }
 
 function normalizedCode(input) {
