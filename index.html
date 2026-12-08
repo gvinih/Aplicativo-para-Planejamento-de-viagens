@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="styles.css" />
   <script defer src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.5/firebase-messaging-compat.js"></script>
 </head>
 <body>
   <div id="loadingScreen" class="loading-screen" aria-live="polite">
@@ -46,7 +47,9 @@
     </div>
     <div class="topbar-actions">
       <span id="syncStatus" class="sync-pill">Modo local</span>
+      <span id="notificationStatus" class="sync-pill" aria-live="polite">Notificações desativadas</span>
       <button id="installBtn" class="btn ghost" hidden>Instalar aplicativo</button>
+      <button id="enableNotificationsBtn" class="btn ghost" type="button">Ativar lembretes</button>
       <details class="reset-options"><summary>Opções</summary><button id="resetBtn" class="btn danger">Resetar dados deste aparelho</button></details>
     </div>
   </header>
