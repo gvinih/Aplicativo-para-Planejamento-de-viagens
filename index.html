@@ -53,10 +53,50 @@
 
   <main class="container">
     <nav class="tab-nav" aria-label="Seções do aplicativo">
-      <button type="button" class="tab-btn active" data-tab-target="trips" aria-selected="true">✈️ Viagens</button>
+      <button type="button" class="tab-btn active" data-tab-target="overview" aria-selected="true">🏠 Início</button>
+      <button type="button" class="tab-btn" data-tab-target="trips" aria-selected="false">✈️ Viagens</button>
       <button type="button" class="tab-btn" data-tab-target="future" aria-selected="false">🌱 Futuro</button>
       <button type="button" class="tab-btn" data-tab-target="finance" aria-selected="false">💰 Financeiro</button>
     </nav>
+    <section class="dashboard-home" data-tab="overview">
+      <div class="welcome-panel">
+        <p class="tag">NOSSO PRÓXIMO CAPÍTULO</p>
+        <h2>Planos que viram lembranças.</h2>
+        <p>Um resumo das viagens e do dinheiro que vocês estão organizando juntos.</p>
+      </div>
+      <div class="home-stats">
+        <article class="card home-stat">
+          <span>Próxima viagem</span>
+          <strong id="homeNextTrip">Ainda não cadastrada</strong>
+          <small id="homeNextDate">Adicione uma viagem para começar</small>
+        </article>
+        <article class="card home-stat">
+          <span>Saldo disponível</span>
+          <strong id="homeBalance">R$ 0,00</strong>
+          <small>Depósitos menos gastos registrados</small>
+        </article>
+        <article class="card home-stat">
+          <span>Viagens planejadas</span>
+          <strong id="homeTripCount">0</strong>
+          <small id="homeExpenseCount">0 gastos registrados</small>
+        </article>
+      </div>
+      <article class="card home-progress">
+        <div class="section-header">
+          <div><h2>Meta de vocês</h2><p>R$ 50 por pessoa por mês em 2026</p></div>
+          <strong id="homeGoalProgress">0%</strong>
+        </div>
+        <div class="progress-wrap" role="progressbar" aria-label="Progresso da meta anual">
+          <div id="homeGoalBar" class="progress-bar"></div>
+        </div>
+        <p id="homeGoalDetail" class="progress-text">R$ 0,00 guardados de R$ 1.200,00</p>
+      </article>
+      <div class="home-actions">
+        <button type="button" class="btn" data-tab-target="trips">Planejar uma viagem</button>
+        <button type="button" class="btn ghost" data-tab-target="finance">Ver financeiro</button>
+      </div>
+    </section>
+
     <section class="motivation-card" data-tab="future">
       <p id="motivationText">Vocês estão cada vez mais perto da próxima viagem ❤️</p>
     </section>
