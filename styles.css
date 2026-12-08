@@ -332,3 +332,34 @@ canvas {
   .tab-btn { padding: .7rem .35rem; font-size: .88rem; }
   .future-grid { grid-template-columns: 1fr; }
 }
+
+
+/* Painel inicial */
+.dashboard-home { display: grid; gap: 1rem; }
+.welcome-panel {
+  padding: clamp(1.25rem, 4vw, 2rem);
+  border-radius: 22px;
+  color: #fff;
+  background: linear-gradient(120deg, #5f0aa3, #9d3ae0);
+  box-shadow: var(--shadow);
+}
+.welcome-panel .tag { color: #e9d5ff; letter-spacing: .12em; font-size: .72rem; font-weight: 700; }
+.welcome-panel h2 { margin: .45rem 0; font-size: clamp(1.5rem, 4vw, 2.25rem); }
+.welcome-panel p:last-child { margin-bottom: 0; max-width: 38rem; color: #f3e8ff; line-height: 1.55; }
+.home-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .9rem; }
+.home-stat { min-width: 0; }
+.home-stat span, .home-stat small { display: block; color: var(--muted); }
+.home-stat strong { display: block; margin: .55rem 0 .25rem; color: var(--primary); font-size: clamp(1.1rem, 2.4vw, 1.55rem); overflow-wrap: anywhere; }
+.home-stat small { font-size: .85rem; }
+.home-progress .section-header { align-items: center; }
+.home-progress .section-header h2 { margin: 0; }
+.home-progress .section-header p { margin: .25rem 0 0; color: var(--muted); }
+#homeGoalProgress { color: var(--primary); font-size: 1.3rem; }
+.home-actions { display: flex; flex-wrap: wrap; gap: .7rem; }
+.home-actions .btn { flex: 1; min-width: 12rem; }
+@media (max-width: 680px) {
+  .home-stats { grid-template-columns: 1fr; }
+  .home-stat { padding: .9rem 1rem; }
+  .home-actions { display: grid; }
+  .home-actions .btn { width: 100%; }
+}
