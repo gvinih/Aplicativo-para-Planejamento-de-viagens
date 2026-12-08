@@ -6,7 +6,7 @@ const PLAN_END_MONTH = 11; // Dezembro, índice 11
 // 1) Preencha com suas credenciais no Firebase Console.
 // 2) Ative Firestore Database.
 const FIREBASE_CONFIG = {
-  apiKey: "AIzaSyAPiVIeghaQ2t2BEQXZBLZGGI-YkXY999Q",
+  apiKey: "AIzaSyCLHvdrS0llu7sgO9pmtuyImhamtkEqvS4",
   authDomain: "viagem-27f9b.firebaseapp.com",
   projectId: "viagem-27f9b",
   storageBucket: "viagem-27f9b.firebasestorage.app",
