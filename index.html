@@ -47,7 +47,7 @@
     <div class="topbar-actions">
       <span id="syncStatus" class="sync-pill">Modo local</span>
       <button id="installBtn" class="btn ghost" hidden>Instalar aplicativo</button>
-      <button id="resetBtn" class="btn danger">Resetar dados</button>
+      <details class="reset-options"><summary>Opções</summary><button id="resetBtn" class="btn danger">Resetar dados deste aparelho</button></details>
     </div>
   </header>
 
@@ -83,7 +83,7 @@
       </div>
       <article class="card home-progress">
         <div class="section-header">
-          <div><h2>Meta de vocês</h2><p>R$ 50 por pessoa por mês em 2026</p></div>
+          <div><h2>Meta de vocês</h2><p id="homeGoalCaption">R$ 50 por pessoa por mês</p></div>
           <strong id="homeGoalProgress">0%</strong>
         </div>
         <div class="progress-wrap" role="progressbar" aria-label="Progresso da meta anual">
@@ -141,8 +141,7 @@
 
     <section class="grid-2" data-tab="finance">
       <article class="card">
-        <h2>Meta mensal de aporte — 2026</h2>
-        <p class="progress-text">Janeiro a dezembro de 2026 · R$ 50 por pessoa / R$ 100 por casal ao mês</p>
+        <div class="section-header plan-heading"><div><h2 id="planTitle">Meta mensal de aporte</h2><p id="planCaption" class="progress-text">R$ 50 por pessoa / R$ 100 por casal ao mês</p></div><label class="year-picker">Ano<select id="planYear" aria-label="Ano do planejamento"></select></label></div>
         <div class="trip-summary">
           <div><small>Meses do plano</small><strong id="planMonthsElapsed">0 de 12</strong></div>
           <div><small>Deveria ter guardado</small><strong id="planExpected">R$ 0,00</strong></div>
